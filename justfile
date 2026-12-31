@@ -6,6 +6,9 @@ REPO_URL := "https://github.com/EspenAlbert/tfdo"
 
 
 # === DO_NOT_EDIT: path-sync standard ===
+# E2E=1 adds the e2e-marked tests, which addopts deselects by default.
+pytest_e2e := if env("E2E", "") == "1" { "-m 'not manual'" } else { "" }
+
 pre-push: lint fmt-check test vulture
   @echo "All checks passed"
 
@@ -25,7 +28,7 @@ fix:
   uv run ruff check --fix .
 
 test:
-  uv run pytest
+  uv run pytest {{pytest_e2e}}
 
 build:
   uv build
@@ -43,10 +46,10 @@ path-sync-validate:
 
 # === DO_NOT_EDIT: path-sync coverage ===
 cov:
-  uv run pytest --cov --cov-report=html
+  uv run pytest {{pytest_e2e}} --cov --cov-report=html
 
 cov-full:
-  uv run pytest --cov --cov-report=html --cov-report=xml
+  uv run pytest {{pytest_e2e}} --cov --cov-report=html --cov-report=xml
 
 open-cov: cov
   open htmlcov/index.html
